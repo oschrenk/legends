@@ -3,8 +3,12 @@ vars:
   APP_NAME: "legends"
   RELEASE_DIR: "./.release"
   BUILD_TARGET: "./{{.APP_NAME}}"
+  # ./VERSION holds a bare semver (e.g. 0.1.0). flake.nix reads it as-is; the
+  # "v" prefix for git tags is added here.
   VERSION:
-    sh: git describe --tags --always --dirty 2>/dev/null || echo dev
+    sh: cat VERSION
+  APP_VERSION:
+    sh: echo "v$(cat VERSION)"
   COMMIT:
     sh: git rev-parse --short HEAD 2>/dev/null || echo unknown
   BUILD_DATE:
@@ -60,24 +64,24 @@ tasks:
       - GOOS=darwin GOARCH=arm64 go build -v -ldflags '{{.LDFLAGS}}' -o {{.RELEASE_DIR}}/{{.APP_NAME}}-darwin-arm64 ./cmd/legends
     deps: [tidy]
   version:
-    desc: Show current version info from git
+    desc: Show current version info
     cmds:
       - echo "Version {{.VERSION}} ({{.COMMIT}}, {{.BUILD_DATE}})"
     silent: true
   tag:
-    desc: "Create and push git tag (usage: task tag TAG=v0.1.0)"
+    desc: "Create and push git tag from VERSION"
     requires:
-      vars: [TAG]
+      vars: [APP_VERSION]
     cmds:
-      - git tag "{{.TAG}}"
-      - git push origin "{{.TAG}}"
+      - git tag "{{.APP_VERSION}}"
+      - git push origin "{{.APP_VERSION}}"
   release:
-    desc: "Create GitHub release with artifacts (usage: task release TAG=v0.1.0)"
+    desc: "Create GitHub release with artifacts from VERSION"
     requires:
-      vars: [APP_NAME, RELEASE_DIR, TAG]
+      vars: [APP_NAME, RELEASE_DIR, APP_VERSION]
     deps: [artifacts]
     cmds:
-      - gh release create --generate-notes "{{.TAG}}" {{.RELEASE_DIR}}/{{.APP_NAME}}-*
+      - gh release create --generate-notes "{{.APP_VERSION}}" {{.RELEASE_DIR}}/{{.APP_NAME}}-*
   sha:
     desc: Generate SHA256 checksums
     requires:
