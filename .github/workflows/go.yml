@@ -3,24 +3,16 @@ on: [push]
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        go-version: ['1.26.x']
     steps:
       - uses: actions/checkout@v4
+      # tracks the version in go.mod rather than a hardcoded matrix
+      - name: Setup Go
+        uses: actions/setup-go@v5
         with:
-          fetch-depth: 0
-      - name: Setup Go ${{ matrix.go-version }}
-        uses: actions/setup-go@v4
-        with:
-          go-version: ${{ matrix.go-version }}
-          cache-dependency-path: go.sum
-      - name: Display Go version
-        run: go version
+          go-version-file: go.mod
       - name: Build
-        run: |
-          PKG=github.com/oschrenk/legends/internal/cli
-          VERSION=$(git describe --tags --always --dirty 2>/dev/null || echo dev)
-          COMMIT=$(git rev-parse --short HEAD)
-          BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          go build -v -ldflags "-X $PKG.Version=$VERSION -X $PKG.Commit=$COMMIT -X $PKG.BuildDate=$BUILD_DATE" ./cmd/legends
+        run: go build -v ./...
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test ./...
