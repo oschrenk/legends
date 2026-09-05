@@ -49,6 +49,10 @@ After changing `go.mod` or `go.sum`, refresh `vendorHash` in `flake.nix`: set it
 to `nixpkgs.lib.fakeHash`, run `nix build`, then paste the expected hash from
 the error.
 
+The `build` workflow builds `.#legends` on a macos runner and pushes the result
+to the `oschrenk` Cachix cache, so `nix profile install` downloads instead of
+compiling. It needs the `CACHIX_AUTH_TOKEN` repository secret.
+
 ## Release
 
 1. Increase the version number in `VERSION`
