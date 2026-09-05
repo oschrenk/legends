@@ -4,6 +4,23 @@
 
 Scrape product listings from [Legends Game Store](https://www.legendsgt.com).
 
+## Installation
+
+### nix
+
+```bash
+nix profile install github:oschrenk/legends
+```
+
+Prebuilt binaries come from the `oschrenk` Cachix cache, which the flake offers
+as a substituter.
+
+### From source
+
+```bash
+task install
+```
+
 ## Commands
 
 ### `legends scrape`
